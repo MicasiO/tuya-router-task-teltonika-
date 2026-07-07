@@ -1,0 +1,97 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-I./include",
+      "-I./tuya-iot-core-sdk/include",
+      "-I./tuya-iot-core-sdk/utils",
+      "-I./tuya-iot-core-sdk/interface",
+      "-c",
+      "-o",
+      "build/daemon.o",
+      "src/daemon.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/cloud-daemon-tuya",
+    "file": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/src/daemon.c",
+    "output": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/build/daemon.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-I./include",
+      "-I./tuya-iot-core-sdk/include",
+      "-I./tuya-iot-core-sdk/utils",
+      "-I./tuya-iot-core-sdk/interface",
+      "-c",
+      "-o",
+      "build/main.o",
+      "src/main.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/cloud-daemon-tuya",
+    "file": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/src/main.c",
+    "output": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/build/main.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-I./include",
+      "-I./tuya-iot-core-sdk/include",
+      "-I./tuya-iot-core-sdk/utils",
+      "-I./tuya-iot-core-sdk/interface",
+      "-c",
+      "-o",
+      "build/messenger.o",
+      "src/messenger.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/cloud-daemon-tuya",
+    "file": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/src/messenger.c",
+    "output": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/build/messenger.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-I./include",
+      "-I./tuya-iot-core-sdk/include",
+      "-I./tuya-iot-core-sdk/utils",
+      "-I./tuya-iot-core-sdk/interface",
+      "-c",
+      "-o",
+      "build/system_data.o",
+      "src/system_data.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/cloud-daemon-tuya",
+    "file": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/src/system_data.c",
+    "output": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/build/system_data.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-I./include",
+      "-I./tuya-iot-core-sdk/include",
+      "-I./tuya-iot-core-sdk/utils",
+      "-I./tuya-iot-core-sdk/interface",
+      "-c",
+      "-o",
+      "build/utils.o",
+      "src/utils.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/cloud-daemon-tuya",
+    "file": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/src/utils.c",
+    "output": "/home/tsodikov.mi/Documents/cloud-daemon-tuya/build/utils.o"
+  }
+]

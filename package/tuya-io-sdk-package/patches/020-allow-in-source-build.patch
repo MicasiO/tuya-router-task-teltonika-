@@ -1,0 +1,17 @@
+Index: tuya-iot-core-sdk-0.0.1/CMakeLists.txt
+===================================================================
+--- tuya-iot-core-sdk-0.0.1.orig/CMakeLists.txt
++++ tuya-iot-core-sdk-0.0.1/CMakeLists.txt
+@@ -19,9 +19,9 @@ add_compile_options( -g )
+ # set(CMAKE_CXX_COMPILER arm-linux-androideabi-g++)
+ 
+ # Do not allow in-source build.
+-if( ${PROJECT_SOURCE_DIR} STREQUAL ${PROJECT_BINARY_DIR} )
+-    message( FATAL_ERROR "In-source build is not allowed. Please build in a separate directory, such as ${PROJECT_SOURCE_DIR}/build." )
+-endif()
++# if( ${PROJECT_SOURCE_DIR} STREQUAL ${PROJECT_BINARY_DIR} )
++#     message( FATAL_ERROR "In-source build is not allowed. Please build in a separate directory, such as ${PROJECT_SOURCE_DIR}/build." )
++# endif()
+ 
+ # Set global path variables.
+ get_filename_component(__root_dir "${CMAKE_CURRENT_LIST_DIR}" ABSOLUTE)

@@ -1,0 +1,17 @@
+{
+  "services/tuya_cloud_daemon": {
+    "description": "tuya-cloud-daemon permissions",
+    "read": {
+      "api": [
+        "/tuya_cloud_daemon_f/*",
+        "/tuya_cloud_daemon_c/*"
+      ]
+    },
+    "write": {
+      "api": [
+        "/tuya_cloud_daemon_f/*",
+        "/tuya_cloud_daemon_c/*"
+      ]
+    }
+  }
+}
