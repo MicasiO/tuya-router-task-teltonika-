@@ -1,4 +1,5 @@
-#include "messenger.h"
+#include "../include/messenger.h"
+#include "system_data.h"
 #include <errno.h>
 #include <math.h>
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include <sys/syslog.h>
 #include <unistd.h>
 #include "cJSON.h"
-#include "system_data.h"
 #include "tuya_cacert.h"
 #include "tuya_error_code.h"
 #include "tuyalink_core.h"
@@ -15,7 +15,7 @@
 
 #define FILE_LOG_LOCATION "/tmp/tuya_action.log"
 
-extern volatile __sig_atomic_t running;
+extern volatile int running;
 
 static void on_connected(tuya_mqtt_context_t *context, void *user_data);
 static void on_disconnect(tuya_mqtt_context_t *context, void *user_data);
@@ -28,23 +28,18 @@ static void send_string(char *value, char *label, cJSON *json_root);
 static void parse_action(char *data);
 static void parse_action_receive_text(const char *msg);
 
-void send_report(tuya_mqtt_context_t *client, struct NetStats *net_stats,
-		 struct SysStats *sys_stats, float cpu_usage, char *device_id)
+void send_report(tuya_mqtt_context_t *client, struct NetworkInfoList *net_stats,
+		 struct SystemInfo *sys_stats, char *device_id)
 {
 	cJSON *root = cJSON_CreateObject();
 
-	syslog(LOG_DEBUG, "[DEBUG] Reporting system uptime to cloud...");
-	send_float(cpu_usage, "cpu_usage", root);
-
-	syslog(LOG_DEBUG, "[DEBUG] Reporting system uptime to cloud...");
-	send_float(sys_stats->uptime, "uptime", root);
 
 	syslog(LOG_DEBUG, "[DEBUG] Reporting system free memory to cloud...");
-	send_float((float)(sys_stats->free_mem / (powf(1024, 3))), "free_ram",
+	send_float((float)(sys_stats->free_ram / (powf(1024, 3))), "free_ram",
 		   root);
 
 	syslog(LOG_DEBUG, "[DEBUG] Reporting system total memory to cloud...");
-	send_float((float)(sys_stats->total_mem / (powf(1024, 3))), "total_ram",
+	send_float((float)(sys_stats->total_ram / (powf(1024, 3))), "total_ram",
 		   root);
 
 	syslog(LOG_DEBUG,
@@ -58,8 +53,8 @@ void send_report(tuya_mqtt_context_t *client, struct NetStats *net_stats,
 
 		cJSON_AddStringToObject(inner_net_if, "ip",
 					net_stats->interfaces[i].ip);
-		cJSON_AddStringToObject(inner_net_if, "net_mask",
-					net_stats->interfaces[i].net_mask);
+		cJSON_AddNumberToObject(inner_net_if, "net_mask",
+					net_stats->interfaces[i].subnet);
 		cJSON_AddStringToObject(inner_net_if, "name",
 					net_stats->interfaces[i].name);
 		cJSON_AddNumberToObject(inner_net_if, "received",

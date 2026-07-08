@@ -18,62 +18,36 @@ int become_daemon(int flags)
 		_exit(EXIT_SUCCESS); // parent terminates
 	}
 
-	/*
-	 * Run the process in a new session without a controlling
-	 * terminal. The process group ID will be the process ID
-	 * and thus, the process will be the process group leader.
-	 * After this call the process will be in a new session,
-	 * and it will be the progress group leader in a new
-	 * process group.
-	 */
-	if (setsid() == -1) // become leader of new session
+
+	if (setsid() == -1)
 		return -1;
 
-	/*
-	 * We will fork again, also known as a
-	 * double fork. This second fork will orphan
-	 * our process because the parent will exit.
-	 * When the parent process exits the child
-	 * process will be adopted by the init process
-	 * with process ID 1.
-	 * The result of this second fork is a process
-	 * with the parent as the init process with an ID
-	 * of 1. The process will be in it's own session
-	 * and process group and will have no controlling
-	 * terminal. Furthermore, the process will not
-	 * be the process group leader and thus, cannot
-	 * have the controlling terminal if there was one.
-	 */
+
 	switch (fork()) {
 	case -1:
 		return -1;
 	case 0:
-		break; // child breaks out of case
+		break;
 	default:
-		_exit(EXIT_SUCCESS); // parent process will exit
+		_exit(EXIT_SUCCESS);
 	}
 
 	if (!(flags & BD_NO_UMASK0))
-		umask(0); // clear file creation mode mask
+		umask(0);
 
 	if (!(flags & BD_NO_CHDIR))
-		chdir("/"); // change to root directory
+		chdir("/");
 
-	if (!(flags & BD_NO_CLOSE_FILES)) // close all open files
-	{
+	if (!(flags & BD_NO_CLOSE_FILES)) {
 		maxfd = sysconf(_SC_OPEN_MAX);
 		if (maxfd == -1)
-			maxfd = BD_MAX_CLOSE; // if we don't know then guess
+			maxfd = BD_MAX_CLOSE;
 		for (fd = 0; fd < maxfd; fd++)
 			close(fd);
 	}
 
 	if (!(flags & BD_NO_REOPEN_STD_FDS)) {
-		/* now time to go "dark"!
-		 * we'll close stdin
-		 * then we'll point stdout and stderr
-		 * to /dev/null
-		 */
+
 		close(STDIN_FILENO);
 
 		fd = open("/dev/null", O_RDWR);

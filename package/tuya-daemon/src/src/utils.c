@@ -16,7 +16,6 @@ void die(const char *msg)
 	exit(EXIT_FAILURE);
 }
 
-
 bool str_is_empty(const char *str)
 {
 	if (str == NULL || str[0] == '\0') {
@@ -30,7 +29,6 @@ bool str_is_empty(const char *str)
 	}
 	return true;
 }
-
 
 char *ip_to_str(const struct sockaddr *sa)
 {
@@ -130,7 +128,7 @@ struct Arguments parse_arguments(int argc, char **argv)
 
 void print_usage()
 {
-	printf("Usage: tuya-cloud-daemon [OPTIONS]\n");
+	printf("Usage: tuya-daemon [OPTIONS]\n");
 	printf("Options:\n");
 	printf("\t -D, --daemon\t				Run as a daemon\n");
 	printf("\t -d [ID], --device_id [ID]\t		provide device id\n");

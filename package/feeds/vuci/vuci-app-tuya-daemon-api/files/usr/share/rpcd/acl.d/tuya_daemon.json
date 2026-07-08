@@ -1,0 +1,17 @@
+{
+  "services/tuya_daemon": {
+    "description": "tuya-daemon permissions",
+    "read": {
+      "api": [
+        "/tuya_daemon_f/*",
+        "/tuya_daemon_c/*"
+      ]
+    },
+    "write": {
+      "api": [
+        "/tuya_daemon_f/*",
+        "/tuya_daemon_c/*"
+      ]
+    }
+  }
+}

@@ -1,41 +1,19 @@
 #ifndef SYSTEM_DATA_H
 #define SYSTEM_DATA_H
 
+#include <libubox/blobmsg_json.h>
+#include <libubus.h>
 #include <stdint.h>
-struct CpuStats {
-	unsigned long user;
-	unsigned long nice;
-	unsigned long system;
-	unsigned long idle;
-	unsigned long iowait;
-	unsigned long irq;
-	unsigned long softirq;
+
+enum { RAM_TOTAL, RAM_FREE, __RAM_MAX };
+enum { INFO_UPTIME, INFO_MEMORY, __INFO_MAX };
+
+struct SystemInfo {
+	uint32_t uptime;
+	uint64_t total_ram;
+	uint64_t free_ram;
 };
 
-// memory and uptime
-struct SysStats {
-	long uptime;
-	unsigned long total_mem;
-	unsigned long free_mem;
-};
-
-struct NetStats {
-	struct NetInterface *interfaces;
-	int size;
-};
-
-struct NetInterface {
-	char *name;
-	char *ip;
-	char *net_mask;
-	uint32_t tx;
-	uint32_t rx;
-};
-
-float get_cpu_usage();
-struct SysStats *get_sys_stats();
-struct NetStats *get_net_stats();
-void free_sys_stats(struct SysStats *stats);
-void free_net_stats(struct NetStats *stats);
+struct SystemInfo *get_system_info();
 
 #endif

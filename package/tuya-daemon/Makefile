@@ -22,7 +22,7 @@ define Package/tuya-daemon/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tuya-daemon $(1)/usr/bin
 	$(INSTALL_BIN) ./files/tuya-daemon.init $(1)/etc/init.d/tuya-daemon
-	$(INSTALL_CONF) ./files/tuya-cloud-daemon.config $(1)/etc/config/tuya-daemon
+	$(INSTALL_CONF) ./files/tuya-daemon.config $(1)/etc/config/tuya-daemon
 endef
 
 $(eval $(call BuildPackage,tuya-daemon))

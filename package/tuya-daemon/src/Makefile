@@ -13,7 +13,7 @@ SRC:=$(wildcard $(SRC_DIR)/*.c)
 OBJ:=$(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC))
 
 
-BIN:=tuya-cloud-daemon
+BIN:=tuya-daemon
 
 .PHONY: clean all src libs 
 

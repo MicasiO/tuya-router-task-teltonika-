@@ -9,6 +9,7 @@
 #include "daemon.h"
 #include "messenger.h"
 #include "system_data.h"
+#include "network_data.h"
 #include "tuya_error_code.h"
 #include "tuyalink_core.h"
 #include "utils.h"
@@ -16,7 +17,7 @@
 #define LOGNAME "CLOUD DAEMON"
 #define SEND_INTERVAL 5
 
-volatile __sig_atomic_t running = 1;
+volatile int running = 1;
 
 void signal_handler()
 {
@@ -98,16 +99,19 @@ int main(int argc, char **argv)
 			syslog(LOG_INFO,
 			       "[INFO] Sending system information to cloud");
 
-			float cpu = get_cpu_usage();
-			struct SysStats *sys_stats = get_sys_stats();
+			struct SystemInfo *sys_info = get_system_info();
+			struct NetworkInfoList *net_info =
+				get_network_info_list();
 
-			struct NetStats *net_stats = get_net_stats();
+			if (sys_info != NULL && net_info != NULL) {
+				send_report(&client, net_info, sys_info,
+					    arguments.dev_id);
+			}
 
-			send_report(&client, net_stats, sys_stats, cpu,
-				    arguments.dev_id);
+			free(sys_info);
+			sys_info = NULL;
 
-			free_net_stats(net_stats);
-			free_sys_stats(sys_stats);
+			free_network_info(net_info);
 
 			last_sent = current_time;
 		}
