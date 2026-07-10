@@ -4,6 +4,7 @@
 #include <libubox/blob.h>
 #include <libubox/blobmsg_json.h>
 #include <libubus.h>
+#include <string.h>
 #include <sys/syslog.h>
 #include <ubusmsg.h>
 
@@ -19,6 +20,11 @@ static const struct blobmsg_policy esp_result_policy[] = {
 	[ESP_RESULT_MSG] = {.name = "msg", .type = BLOBMSG_TYPE_STRING},
 	[ESP_RESULT_DATA] = {.name = "data", .type = BLOBMSG_TYPE_TABLE}};
 
+static const struct blobmsg_policy esp_data_policy[] = {
+	[ESP_DATA_HUMIDITY] = {.name = "humidity", .type = BLOBMSG_TYPE_INT32},
+	[ESP_DATA_TEMPERATURE] = {.name = "temperature",
+				  .type = BLOBMSG_TYPE_DOUBLE}};
+
 static void ubus_devices_callback(struct ubus_request *req, int type,
 				  struct blob_attr *msg);
 
@@ -27,6 +33,8 @@ static void ubus_toggle_callback(struct ubus_request *req, int type,
 
 static void ubus_sensor_callback(struct ubus_request *req, int type,
 				 struct blob_attr *msg);
+
+static void handle_ubus_error(const char *msg, int error, cJSON *root);
 
 
 cJSON *ubus_get_devices()
@@ -50,9 +58,8 @@ cJSON *ubus_get_devices()
 
 		if (ubus_ret != UBUS_STATUS_OK) {
 			syslog(LOG_DEBUG, "[DEBUG] Failed to retrieve devices");
-
-			cJSON_AddStringToObject(root, "msg",
-						"Failed to retrieve devices");
+			handle_ubus_error("Failed to retrieve devices",
+					  ubus_ret, root);
 		}
 	}
 
@@ -78,32 +85,8 @@ cJSON *ubus_get_toggle(char *value, struct blob_buf *port_pin)
 		int ubus_ret = ubus_invoke(ctx, id, value, port_pin->head,
 					   ubus_toggle_callback, root, 10000);
 		if (ubus_ret != UBUS_STATUS_OK) {
-			syslog(LOG_DEBUG,
-			       "[DEBUG] Retrieving available devices failed");
-
-			switch (ubus_ret) {
-			case UBUS_STATUS_INVALID_ARGUMENT:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. Invalid argument (wrong port?)");
-				break;
-			case UBUS_STATUS_CONNECTION_FAILED:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. Could not write data to port");
-				break;
-			case UBUS_STATUS_NO_DATA:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. No ports are available");
-				break;
-			default:
-				cJSON_AddStringToObject(root, "msg",
-							"Failed to toggle pin");
-				break;
-			}
-
-			cJSON_AddNumberToObject(root, "rc", -1);
+			handle_ubus_error("Failed to toggle pin.", ubus_ret,
+					  root);
 		}
 	}
 
@@ -112,7 +95,7 @@ cJSON *ubus_get_toggle(char *value, struct blob_buf *port_pin)
 	return root;
 }
 
-cJSON *ubus_sensor_toggle(struct blob_buf *port_pin_model_sensor)
+cJSON *ubus_get_sensor(struct blob_buf *port_pin_model_sensor)
 {
 	cJSON *root = cJSON_CreateObject();
 
@@ -126,35 +109,11 @@ cJSON *ubus_sensor_toggle(struct blob_buf *port_pin_model_sensor)
 	uint32_t id;
 	if (ubus_lookup_id(ctx, "esp-controller", &id) == 0) {
 		int ubus_ret =
-			ubus_invoke(ctx, id, value, port_pin_model_sensor->head,
+			ubus_invoke(ctx, id, "get", port_pin_model_sensor->head,
 				    ubus_sensor_callback, root, 10000);
 		if (ubus_ret != UBUS_STATUS_OK) {
-			syslog(LOG_DEBUG,
-			       "[DEBUG] Retrieving available devices failed");
-
-			switch (ubus_ret) {
-			case UBUS_STATUS_INVALID_ARGUMENT:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. Invalid argument (wrong port?)");
-				break;
-			case UBUS_STATUS_CONNECTION_FAILED:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. Could not write data to port");
-				break;
-			case UBUS_STATUS_NO_DATA:
-				cJSON_AddStringToObject(
-					root, "msg",
-					"Failed to toggle pin. No ports are available");
-				break;
-			default:
-				cJSON_AddStringToObject(root, "msg",
-							"Failed to toggle pin");
-				break;
-			}
-
-			cJSON_AddNumberToObject(root, "rc", -1);
+			handle_ubus_error("Failed to get sensor data.",
+					  ubus_ret, root);
 		}
 	}
 
@@ -261,10 +220,43 @@ static void ubus_sensor_callback(struct ubus_request *req, int type,
 		cJSON_AddStringToObject(
 			root, "msg", blobmsg_get_string(table[ESP_RESULT_MSG]));
 
-	if (table[ESP_RESULT_DATA])
-		cJSON_AddStringToObject(
-			root, "msg", blobmsg_get_string(table[ESP_RESULT_MSG]));
+	if (table[ESP_RESULT_DATA]) {
+
+		char *data_json_str =
+			blobmsg_format_json(table[ESP_RESULT_DATA], true);
+
+		if (data_json_str != NULL) {
+			cJSON *data_json = cJSON_Parse(json_str);
+			cJSON_AddItemToObject(root, "data", data_json);
+			free(data_json_str);
+		}
+	}
+
+	syslog(LOG_DEBUG, "[DEBUG] Retrieved sensor data");
+}
 
 
-	syslog(LOG_DEBUG, "[DEBUG] Toggled device pin");
+static void handle_ubus_error(const char *msg, int error, cJSON *root)
+{
+	syslog(LOG_DEBUG, "[DEBUG] %s", msg);
+
+	char full_msg[256];
+	strcpy(full_msg, msg);
+
+	switch (error) {
+	case UBUS_STATUS_INVALID_ARGUMENT:
+		strcat(full_msg, " Invalid argument (wrong port?)");
+		break;
+	case UBUS_STATUS_CONNECTION_FAILED:
+		strcat(full_msg, " Could not write data to port");
+		break;
+	case UBUS_STATUS_NO_DATA:
+		strcat(full_msg, " No ports are available");
+		break;
+	default:
+		break;
+	}
+
+	cJSON_AddStringToObject(root, "msg", full_msg);
+	cJSON_AddNumberToObject(root, "rc", -1);
 }

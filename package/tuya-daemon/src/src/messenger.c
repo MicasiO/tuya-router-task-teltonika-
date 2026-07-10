@@ -1,4 +1,5 @@
 #include <libubox/blob.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "messenger.h"
 #include <string.h>
@@ -31,61 +32,7 @@ static void parse_action_sensor(tuya_mqtt_context_t *client, cJSON *payload);
 static void send_devices_result(tuya_mqtt_context_t *client, const char *data[],
 				int len);
 static void send_toggle_result(tuya_mqtt_context_t *client, cJSON *data);
-static void send_sensor_result(cJSON *data);
-
-// void send_report(tuya_mqtt_context_t *client, struct NetworkInfoList
-// *net_stats, 		 struct SystemInfo *sys_stats, char *device_id)
-// {
-// 	cJSON *root = cJSON_CreateObject();
-//
-// 	syslog(LOG_DEBUG, "[DEBUG] Reporting system free memory to cloud...");
-// 	send_float((float)(sys_stats->free_ram / (powf(1024, 3))), "free_ram",
-// 		   root);
-//
-// 	syslog(LOG_DEBUG, "[DEBUG] Reporting system total memory to cloud...");
-// 	send_float((float)(sys_stats->total_ram / (powf(1024, 3))), "total_ram",
-// 		   root);
-//
-// 	syslog(LOG_DEBUG,
-// 	       "[DEBUG] Reporting system network interfaces to cloud...");
-//
-// 	cJSON *net_ifs_root = cJSON_CreateObject();
-// 	cJSON *net_ifs_arr = cJSON_AddArrayToObject(net_ifs_root, "interfaces");
-//
-// 	for (int i = 0; i < net_stats->size; i++) {
-// 		cJSON *inner_net_if = cJSON_CreateObject();
-//
-// 		cJSON_AddStringToObject(inner_net_if, "ip",
-// 					net_stats->interfaces[i].ip);
-// 		cJSON_AddNumberToObject(inner_net_if, "net_mask",
-// 					net_stats->interfaces[i].subnet);
-// 		cJSON_AddStringToObject(inner_net_if, "name",
-// 					net_stats->interfaces[i].name);
-// 		cJSON_AddNumberToObject(inner_net_if, "received",
-// 					net_stats->interfaces[i].rx);
-// 		cJSON_AddNumberToObject(inner_net_if, "sent",
-// 					net_stats->interfaces[i].tx);
-//
-// 		cJSON_AddItemToArray(net_ifs_arr, inner_net_if);
-// 	}
-//
-// 	char *net_ifs_formatted = cJSON_PrintUnformatted(net_ifs_root);
-//
-// 	send_string(net_ifs_formatted, "net_if", root);
-//
-// 	free(net_ifs_formatted);
-// 	cJSON_Delete(net_ifs_root);
-//
-// 	char *json_string = cJSON_PrintUnformatted(root);
-//
-// 	tuyalink_thing_property_report(client, device_id, json_string);
-//
-// 	free(json_string);
-// 	cJSON_Delete(root);
-//
-// 	syslog(LOG_INFO, "[INFO] Done sending report");
-// }
-//
+static void send_sensor_result(tuya_mqtt_context_t *client, cJSON *data);
 
 int init_device(struct Arguments *arguments, tuya_mqtt_context_t *client)
 {
@@ -188,7 +135,8 @@ static void parse_action_devices(tuya_mqtt_context_t *client)
 		return;
 
 	syslog(LOG_INFO, "[INFO] Received action: \"get_devices\"");
-	syslog(LOG_INFO, "[INFO] Querying ubus esp-controller for devices...");
+	syslog(LOG_DEBUG,
+	       "[DEBUG] Querying ubus esp-controller for devices...");
 
 	cJSON *data = ubus_get_devices();
 	if (data == NULL)
@@ -219,27 +167,20 @@ static void parse_action_devices(tuya_mqtt_context_t *client)
 	cJSON_Delete(data);
 }
 
-static void parse_action_sensor(tuya_mqtt_context_t *client, cJSON *payload)
-{
-	if (!running)
-		return;
-
-	syslog(LOG_INFO, "[INFO] Received action: \"get_sensor\"");
-	syslog(LOG_INFO, "[INFO] Querying ubus esp-controller for sensor...");
-}
-
-
 static void parse_action_toggle(tuya_mqtt_context_t *client, cJSON *payload)
 {
 	if (!running)
 		return;
 
 	syslog(LOG_INFO, "[INFO] Received action: \"set_toggle\"");
-	syslog(LOG_INFO, "[INFO] Querying ubus esp-controller for toggle...");
+	syslog(LOG_DEBUG, "[DEBUG] Querying ubus esp-controller for toggle...");
 
 	cJSON *port = cJSON_GetObjectItemCaseSensitive(payload, "port");
 	cJSON *pin = cJSON_GetObjectItemCaseSensitive(payload, "pin");
 	cJSON *on_off = cJSON_GetObjectItemCaseSensitive(payload, "on_off");
+
+	if (port == NULL || pin == NULL || on_off == NULL)
+		return;
 
 	struct blob_buf port_pin = {0};
 	blob_buf_init(&port_pin, 0);
@@ -253,6 +194,40 @@ static void parse_action_toggle(tuya_mqtt_context_t *client, cJSON *payload)
 
 	// cleanup
 	blob_buf_free(&port_pin);
+	cJSON_Delete(data);
+}
+
+static void parse_action_sensor(tuya_mqtt_context_t *client, cJSON *payload)
+{
+	if (!running)
+		return;
+
+	syslog(LOG_INFO, "[INFO] Received action: \"get_sensor\"");
+	syslog(LOG_DEBUG, "[DEBUG] Querying ubus esp-controller for sensor...");
+
+	cJSON *port = cJSON_GetObjectItemCaseSensitive(payload, "port");
+	cJSON *pin = cJSON_GetObjectItemCaseSensitive(payload, "pin");
+	cJSON *model = cJSON_GetObjectItemCaseSensitive(payload, "model");
+	cJSON *sensor = cJSON_GetObjectItemCaseSensitive(payload, "sensor");
+
+	if (port == NULL || pin == NULL || model == NULL || sensor == NULL)
+		return;
+
+	struct blob_buf port_pin_model_sensor = {0};
+	blob_buf_init(&port_pin_model_sensor, 0);
+
+	blobmsg_add_string(&port_pin_model_sensor, "port", port->valuestring);
+	blobmsg_add_string(&port_pin_model_sensor, "model", model->valuestring);
+	blobmsg_add_string(&port_pin_model_sensor, "sensor",
+			   sensor->valuestring);
+	blobmsg_add_u32(&port_pin_model_sensor, "pin", pin->valueint);
+
+	cJSON *data = ubus_get_sensor(&port_pin_model_sensor);
+
+	send_sensor_result(client, data);
+
+	// cleanup
+	blob_buf_free(&port_pin_model_sensor);
 	cJSON_Delete(data);
 }
 
@@ -271,7 +246,7 @@ static void send_devices_result(tuya_mqtt_context_t *client, const char *data[],
 
 	tuyalink_thing_property_report(client, NULL, out);
 
-	syslog(LOG_INFO, "[INFO] Sent devices property");
+	syslog(LOG_DEBUG, "[DEBUG] Sent devices property");
 
 	free(out);
 	cJSON_Delete(root);
@@ -283,18 +258,50 @@ static void send_toggle_result(tuya_mqtt_context_t *client, cJSON *data)
 		return;
 
 	cJSON *root = cJSON_CreateObject();
-	char *data_out = cJSON_PrintUnformatted(data);
+	cJSON *msg = cJSON_GetObjectItemCaseSensitive(data, "msg");
 
-	cJSON_AddStringToObject(root, "toggle", data_out);
+	cJSON_AddStringToObject(root, "toggle", msg->valuestring);
 
 	char *out = cJSON_PrintUnformatted(root);
 
+	tuyalink_thing_property_report(client, NULL, out);
+
+	syslog(LOG_DEBUG, "[DEBUG] Sent toggle property");
+
+	free(out);
+	cJSON_Delete(root);
+}
+
+static void send_sensor_result(tuya_mqtt_context_t *client, cJSON *data)
+{
+	if (!running)
+		return;
+
+	cJSON *root = cJSON_CreateObject();
+	cJSON *sensor_data = cJSON_GetObjectItemCaseSensitive(data, "data");
+	if (sensor_data != NULL) {
+		cJSON *humidity = cJSON_GetObjectItemCaseSensitive(sensor_data,
+								   "humidity");
+		cJSON *temperature = cJSON_GetObjectItemCaseSensitive(
+			sensor_data, "temperature");
+		char data_str[256];
+		snprintf(
+			data_str, 256,
+			"Sensor data retrieved. Temperature: %.2f, humidity: %d",
+			temperature->valuedouble, humidity->valueint);
+
+		cJSON_AddStringToObject(root, "sensor", data_str);
+	} else {
+		cJSON *msg = cJSON_GetObjectItemCaseSensitive(data, "msg");
+		cJSON_AddStringToObject(root, "sensor", msg->valuestring);
+	}
+
+	char *out = cJSON_PrintUnformatted(root);
 
 	tuyalink_thing_property_report(client, NULL, out);
 
-	syslog(LOG_INFO, "[INFO] Sent toggle property");
+	syslog(LOG_DEBUG, "[DEBUG] Sent sensor property");
 
 	free(out);
-	free(data_out);
 	cJSON_Delete(root);
 }
