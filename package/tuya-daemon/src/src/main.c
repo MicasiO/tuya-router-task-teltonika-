@@ -8,8 +8,6 @@
 #include <unistd.h>
 #include "daemon.h"
 #include "messenger.h"
-#include "system_data.h"
-#include "network_data.h"
 #include "tuya_error_code.h"
 #include "tuyalink_core.h"
 #include "utils.h"
@@ -88,33 +86,9 @@ int main(int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	time_t last_sent = 0;
 
 	while (running) {
 		tuya_mqtt_loop(&client);
-
-		time_t current_time = time(NULL);
-
-		if (current_time - last_sent >= SEND_INTERVAL) {
-			syslog(LOG_INFO,
-			       "[INFO] Sending system information to cloud");
-
-			struct SystemInfo *sys_info = get_system_info();
-			struct NetworkInfoList *net_info =
-				get_network_info_list();
-
-			if (sys_info != NULL && net_info != NULL) {
-				send_report(&client, net_info, sys_info,
-					    arguments.dev_id);
-			}
-
-			free(sys_info);
-			sys_info = NULL;
-
-			free_network_info(net_info);
-
-			last_sent = current_time;
-		}
 	}
 
 	tuya_mqtt_disconnect(&client);
