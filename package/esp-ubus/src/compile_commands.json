@@ -1,0 +1,87 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-fsanitize=address,undefined",
+      "-I./include",
+      "-I./lib",
+      "-c",
+      "-o",
+      "build/device.o",
+      "src/device.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/esp-ubus",
+    "file": "/home/tsodikov.mi/Documents/esp-ubus/src/device.c",
+    "output": "/home/tsodikov.mi/Documents/esp-ubus/build/device.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-fsanitize=address,undefined",
+      "-I./include",
+      "-I./lib",
+      "-c",
+      "-o",
+      "build/main.o",
+      "src/main.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/esp-ubus",
+    "file": "/home/tsodikov.mi/Documents/esp-ubus/src/main.c",
+    "output": "/home/tsodikov.mi/Documents/esp-ubus/build/main.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-fsanitize=address,undefined",
+      "-I./include",
+      "-I./lib",
+      "-c",
+      "-o",
+      "build/methods.o",
+      "src/methods.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/esp-ubus",
+    "file": "/home/tsodikov.mi/Documents/esp-ubus/src/methods.c",
+    "output": "/home/tsodikov.mi/Documents/esp-ubus/build/methods.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-fsanitize=address,undefined",
+      "-I./include",
+      "-I./lib",
+      "-c",
+      "-o",
+      "build/types.o",
+      "src/types.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/esp-ubus",
+    "file": "/home/tsodikov.mi/Documents/esp-ubus/src/types.c",
+    "output": "/home/tsodikov.mi/Documents/esp-ubus/build/types.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/cc",
+      "-g",
+      "-Wall",
+      "-fsanitize=address,undefined",
+      "-I./include",
+      "-I./lib",
+      "-c",
+      "-o",
+      "build/lib/cJSON.o",
+      "lib/cJSON.c"
+    ],
+    "directory": "/home/tsodikov.mi/Documents/esp-ubus",
+    "file": "/home/tsodikov.mi/Documents/esp-ubus/lib/cJSON.c",
+    "output": "/home/tsodikov.mi/Documents/esp-ubus/build/lib/cJSON.o"
+  }
+]
